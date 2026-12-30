@@ -29,7 +29,7 @@ export const campaign = {
   links: {
     home: "https://www.xplorekaleidoscope.com/",
     services: "https://www.xplorekaleidoscope.com/services/",
-    portfolio: "https://www.xplorekaleidoscope.com/portfolio/",
+    portfolio: "https://showcase.xplorekaleidoscope.com/",
     contact: "https://www.xplorekaleidoscope.com/contact/",
   },
   contactChannels: {
