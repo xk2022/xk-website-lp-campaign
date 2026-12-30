@@ -284,7 +284,19 @@ test("草稿留在頁面記憶體，重新整理後清空", async ({ page }) => 
   await expect(scenario(page)).toHaveValue("");
 });
 
-test("語系、metadata、展示版索引及外部連結皆正確", async ({ page, request }) => {
+async function assertHomeUrls(page: Page, homePath: string) {
+  expect(new URL(page.url()).pathname).toBe(homePath);
+  const canonical = page.locator('head link[rel="canonical"]');
+  const ogUrl = page.locator('head meta[property="og:url"]');
+  await expect(canonical).toHaveCount(1);
+  await expect(ogUrl).toHaveCount(1);
+  const hrefs = await canonical.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
+  const contents = await ogUrl.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("content")));
+  expect(hrefs).toEqual([pagesUrl]);
+  expect(contents).toEqual([pagesUrl]);
+}
+
+test("語系、metadata、展示版索引及外部連結皆正確", async ({ page, request, baseURL }) => {
   await load(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
   await expect(page).toHaveTitle("一頁式網站建置｜Xplore Kaleidoscope（XK）");
@@ -292,8 +304,10 @@ test("語系、metadata、展示版索引及外部連結皆正確", async ({ pag
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "一頁式網站建置｜Xplore Kaleidoscope（XK）");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", new URL(shareImage, pagesUrl).href);
-  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  if (!baseURL) throw new Error("缺少 Playwright 首頁基底網址");
+  const homePath = new URL(baseURL).pathname;
+  expect(homePath === "/" || homePath === "/xk-campaign-website-design/").toBe(true);
+  await assertHomeUrls(page, homePath);
   const robots = await request.get(new URL("robots.txt", page.url()).href);
   expect(robots.status()).toBe(200);
   expect(robots.headers()["content-type"]).toContain("text/plain");
@@ -307,6 +321,8 @@ test("語系、metadata、展示版索引及外部連結皆正確", async ({ pag
   for (const [label, href] of [["XK 官網", "https://www.xplorekaleidoscope.com/"], ["完整服務", "https://www.xplorekaleidoscope.com/services/"], ["技術作品集", "https://showcase.xplorekaleidoscope.com/"]]) {
     await expect(page.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   }
+  await page.goto("./?utm_source=test#brief");
+  await assertHomeUrls(page, homePath);
 });
 
 test("鍵盤能啟動示範、選動作、產生與返回修改，且可見焦點", async ({ page }) => {
