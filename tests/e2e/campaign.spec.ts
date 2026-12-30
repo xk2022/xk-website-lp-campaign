@@ -304,7 +304,7 @@ test("語系、metadata、展示版索引及外部連結皆正確", async ({ pag
   expect(crawlRules).not.toMatch(/^(Disallow|Sitemap):/im);
   const sitemap = await request.get(new URL("sitemap.xml", page.url()).href);
   expect(sitemap.status()).toBe(404);
-  for (const [label, href] of [["XK 官網", "https://www.xplorekaleidoscope.com/"], ["完整服務", "https://www.xplorekaleidoscope.com/services/"], ["技術作品集", "https://www.xplorekaleidoscope.com/portfolio/"]]) {
+  for (const [label, href] of [["XK 官網", "https://www.xplorekaleidoscope.com/"], ["完整服務", "https://www.xplorekaleidoscope.com/services/"], ["技術作品集", "https://showcase.xplorekaleidoscope.com/"]]) {
     await expect(page.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   }
 });
