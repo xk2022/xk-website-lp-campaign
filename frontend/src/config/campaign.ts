@@ -7,9 +7,9 @@ export const campaign = {
     logo: `${basePath}/brand/xk-logo-horizontal.svg`,
     symbol: `${basePath}/brand/xk-logo-symbol.svg`,
     colors: {
-      primary: "#101A33",
-      secondary: "#3157D5",
-      accent: "#19B8D5",
+      primary: "#101828",
+      secondary: "#2563EB",
+      accent: "#06B6D4",
       surface: "#F5F7FB",
       background: "#FFFFFF",
       foreground: "#172033",

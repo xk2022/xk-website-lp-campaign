@@ -46,9 +46,9 @@ export default function Home() {
           >
             <Image
               src={campaign.brand.logo}
-              alt="Xplore Kaleidoscope（XK）正式 Logo 03"
-              width={850}
-              height={204}
+              alt="Xplore Kaleidoscope（XK）"
+              width={2198}
+              height={480}
               priority
             />
           </a>

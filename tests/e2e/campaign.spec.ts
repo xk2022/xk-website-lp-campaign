@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 
 const shareImage = "brand/xk-logo-primary.png";
@@ -342,7 +343,7 @@ test("JavaScript 尚未啟用時停用送出，草稿不會被原生表單帶入
   await context.close();
 });
 
-test("部署路徑上的正式 Logo、圖示與分享圖可載入，沒有資產 404", async ({ page, request, baseURL }) => {
+test("部署路徑上的 V2 Logo、圖示與分享圖可載入，沒有資產 404", async ({ page, request, baseURL }) => {
   const failedAssets: string[] = [];
   page.on("response", (response) => {
     if (response.status() >= 400 && ["image", "stylesheet", "script", "font"].includes(response.request().resourceType())) {
@@ -351,7 +352,15 @@ test("部署路徑上的正式 Logo、圖示與分享圖可載入，沒有資產
   });
   await load(page);
   const basePath = new URL(baseURL!).pathname.replace(/\/$/, "");
-  for (const [selector, filename] of [[".brand-link img", "xk-logo-horizontal.svg"], [".closing img", "xk-logo-symbol.svg"]]) {
+  const headerLogo = page.locator(".brand-link img");
+  await expect(headerLogo).toHaveAttribute("alt", "Xplore Kaleidoscope（XK）");
+  await expect(headerLogo).toHaveAttribute("width", "2198");
+  await expect(headerLogo).toHaveAttribute("height", "480");
+  await expect(page.locator(".closing img")).toHaveAttribute("alt", "");
+  for (const [selector, filename, sha256] of [
+    [".brand-link img", "xk-logo-horizontal.svg", "fffaaa3cb42d2902578f392d2e3ad16513a041d4c3d5b2dd99dc4bec3744b93c"],
+    [".closing img", "xk-logo-symbol.svg", "7a850153afc1e4c9e1ae248bb675ac13e8f561ec525472e8d9aafc290fd136e5"],
+  ] as const) {
     const image = page.locator(selector);
     await expect(image).toHaveAttribute("src", `${basePath}/brand/${filename}`);
     await image.scrollIntoViewIfNeeded();
@@ -360,8 +369,9 @@ test("部署路徑上的正式 Logo、圖示與分享圖可載入，沒有資產
     const response = await request.get(new URL(`brand/${filename}`, baseURL).toString());
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("image/svg+xml");
+    expect(createHash("sha256").update(await response.body()).digest("hex"), filename).toBe(sha256);
   }
-  const icon = page.locator('link[rel="icon"]');
+  const icon = page.locator('link[rel="icon"][type="image/svg+xml"]');
   await expect(icon).toHaveAttribute("type", "image/svg+xml");
   const iconUrl = new URL((await icon.getAttribute("href")) ?? "", page.url());
   expect(iconUrl.pathname).toBe(`${basePath}/icon.svg`);
@@ -371,6 +381,17 @@ test("部署路徑上的正式 Logo、圖示與分享圖可載入，沒有資產
   ]);
   expect(favicon.status()).toBe(200);
   expect(favicon.headers()["content-type"]).toContain("image/svg+xml");
+  expect(createHash("sha256").update(await favicon.body()).digest("hex")).toBe(
+    "907e70b98a09b3a651be6f1404200e3d41dbb7b949636011a038e1286bd634c2",
+  );
+  for (const [filename, sha256] of [
+    ["favicon.ico", "c8c7b5500d4f86a288ff7d9d68aefe3ae1043c5c404445f875131b087b79b122"],
+    ["apple-icon.png", "c700657365722937df220c9180908c2d4a010b4594895af23ec79ad388faf966"],
+  ] as const) {
+    const response = await request.get(new URL(filename, baseURL).href);
+    expect(response.status(), filename).toBe(200);
+    expect(createHash("sha256").update(await response.body()).digest("hex"), filename).toBe(sha256);
+  }
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toContain("image/png");
   expect(failedAssets).toEqual([]);
