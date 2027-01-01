@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, it, vi } from "vitest";
-import { checkFiles, checkNetwork } from "../../scripts/check-withdrawn-showcases.mjs";
+import { checkFiles, checkNetwork, checkSource, sourceExclusions } from "../../scripts/check-withdrawn-showcases.mjs";
 import { campaign, showcases } from "../config/campaign";
 
 const home = "https://showcase.xplorekaleidoscope.com/";
@@ -45,4 +47,40 @@ it.each([
 it.each([404, 302, 500])("fails smoke checks on HTTP %i", async (status) => {
   const get = vi.fn(async () => new Response(null, { status }));
   await expect(checkNetwork([home], get)).rejects.toThrow("HTTP " + status);
+});
+
+it("scans the real source tree without a build", () => {
+  expect(() => checkSource()).not.toThrow();
+  expect(checkSource([["next.config.ts", "export default {}"]])).toEqual([]);
+  expect(() => checkSource([["public/march-tangbao.svg", ""]])).toThrow("march-tangbao");
+  expect(() => checkSource([["src/link.ts", home + "unknown/"]])).toThrow("unapproved");
+});
+
+it.each(["三月手工湯包", "宏能興業", "宏家燕窩", "march-tangbao"])("rejects %s in source", (value) => {
+  expect(() => checkSource([["src/probe.ts", value]])).toThrow("withdrawn " + value);
+});
+
+it("excludes only the exact negative fixture path", () => {
+  const fixture = "src/lib/withdrawn-showcases.test.ts";
+  expect(sourceExclusions).toEqual([fixture]);
+  expect(checkSource([[fixture, "宏能興業"]])).toEqual([]);
+  for (const path of [fixture + ".bak", "public/" + fixture, "src/lib/other.test.ts"]) {
+    expect(() => checkSource([[path, "宏能興業"]])).toThrow("withdrawn 宏能興業");
+  }
+});
+
+it("checks the Pages export immediately after building and before uploading", () => {
+  const path = resolve("../.github/workflows/pages.yml");
+  const yaml = readFileSync(path, "utf8");
+  const steps = yaml.split(/^      - name: /m);
+  const build = steps.findIndex(step => step.includes("        run: npm run build:pages\n"));
+  expect(build).toBeGreaterThan(0);
+  expect(steps[build + 1].trimEnd()).toBe([
+    "Check published output for withdrawn showcases",
+    "        working-directory: frontend",
+    "        run: node scripts/check-withdrawn-showcases.mjs --mode pages",
+  ].join("\n"));
+  const upload = steps.findIndex(step => step.includes("actions/upload-pages-artifact@"));
+  expect(upload).toBeGreaterThan(build + 1);
+  expect(yaml).not.toContain("continue-on-error");
 });

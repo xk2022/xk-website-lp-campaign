@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decodeHTML } from "entities";
 
@@ -44,7 +45,7 @@ function decode(text) {
   return text.normalize("NFKC");
 }
 
-export function checkFiles(files) {
+function scan(files, requireLinks) {
   const links = new Set();
   for (const [path, bytes] of files) {
     const hash = createHash("sha256").update(bytes).digest("hex");
@@ -59,8 +60,41 @@ export function checkFiles(files) {
       }
     }
   }
-  if (!links.size) throw Error("No Showcase URLs found");
+  if (requireLinks && !links.size) throw Error("No Showcase URLs found");
   return [...links].sort();
+}
+
+export function checkFiles(files) {
+  return scan(files, true);
+}
+
+const frontend = dirname(dirname(fileURLToPath(import.meta.url)));
+export const sourceExclusions = Object.freeze(["src/lib/withdrawn-showcases.test.ts"]);
+
+function* sourceFiles(path, expectedType) {
+  const absolute = join(frontend, path);
+  const stat = lstatSync(absolute);
+  if (stat.isSymbolicLink()) throw Error(path + ": symbolic link");
+  if (expectedType === "directory" && !stat.isDirectory()) throw Error(path + ": expected directory");
+  if (stat.isDirectory()) {
+    if (expectedType === "file") throw Error(path + ": expected file");
+    for (const name of readdirSync(absolute)) yield* sourceFiles(path + "/" + name);
+  } else {
+    if (!stat.isFile()) throw Error(path + ": expected regular file");
+    yield [path, readFileSync(absolute)];
+  }
+}
+
+function* readSource() {
+  yield* sourceFiles("src", "directory");
+  yield* sourceFiles("public", "directory");
+  yield* sourceFiles("next.config.ts", "file");
+}
+
+/** @param {Iterable<[string, string | Buffer]>} [files] */
+export function checkSource(files = readSource()) {
+  const included = Iterator.from(files).filter(([path]) => !sourceExclusions.includes(path));
+  return scan(included, false);
 }
 
 function* filesIn(dir, skipCache = false) {
