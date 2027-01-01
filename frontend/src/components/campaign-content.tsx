@@ -42,36 +42,44 @@ export function ShowcaseSection() {
             <h2 id="showcases-title">先看實際頁面，<br />再聊你的第一頁。</h2>
           </div>
           <p className={`section-intro ${styles.showcaseIntro}`}>
-            以下是 XK 自主規劃、可實際開啟的展示，並非客戶委託交付實績。畫面中的產品與加工素材為示意，不代表實際商品或服務成果。
+            以下是 XK 自主規劃、可實際開啟的展示，並非客戶委託交付實績。
           </p>
         </div>
         <div className={styles.showcaseGrid}>
           {showcases.map((showcase) => (
             <article key={showcase.id} className={styles.showcaseCard} aria-labelledby={`showcase-${showcase.id}`}>
-              <figure className={styles.preview}>
-                <Image
-                  src={showcase.image}
-                  alt={`${showcase.name}自主展示網站的首頁畫面`}
-                  width={1280}
-                  height={800}
-                  sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-                />
-                <figcaption>網站畫面｜自主展示</figcaption>
-              </figure>
+              {"image" in showcase && (
+                <figure className={styles.preview}>
+                  <Image
+                    src={showcase.image}
+                    alt={`${showcase.name}自主展示網站的首頁畫面`}
+                    width={1280}
+                    height={720}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                  />
+                  <figcaption>網站畫面｜自主展示</figcaption>
+                </figure>
+              )}
               <div className={styles.showcaseBody}>
                 <div className={styles.meta}>
                   <span>{showcase.category}</span>
                   <span className={styles.badge}>自主展示</span>
                 </div>
                 <h3 id={`showcase-${showcase.id}`}>{showcase.name}</h3>
-                <p className={styles.needLabel}>這一頁想解決的問題</p>
-                <p className={styles.caseNeed}>{showcase.need}</p>
-                <ul className={styles.actions} aria-label="可操作的展示功能">
-                  {showcase.actions.map((action) => (
-                    <li key={action}><Check size={16} aria-hidden="true" />{action}</li>
-                  ))}
-                </ul>
-                <p className={styles.caseNote}>{showcase.note}</p>
+                {"description" in showcase ? (
+                  <p className={styles.caseNote}>{showcase.description}</p>
+                ) : (
+                  <>
+                    <p className={styles.needLabel}>這一頁想解決的問題</p>
+                    <p className={styles.caseNeed}>{showcase.need}</p>
+                    <ul className={styles.actions} aria-label="可操作的展示功能">
+                      {showcase.actions.map((action) => (
+                        <li key={action}><Check size={16} aria-hidden="true" />{action}</li>
+                      ))}
+                    </ul>
+                    <p className={styles.caseNote}>{showcase.note}</p>
+                  </>
+                )}
                 <a className={styles.showcaseLink} href={showcase.href} target="_blank" rel="noopener noreferrer" aria-label={`查看展示：${showcase.name}（另開分頁）`}>
                   查看展示 <ArrowUpRight size={18} aria-hidden="true" />
                   <span className="sr-only">（另開分頁）</span>

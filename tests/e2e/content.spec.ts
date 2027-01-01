@@ -3,9 +3,8 @@ import { pricing } from "../../frontend/src/config/campaign";
 
 const emailHref = "mailto:system.xk2022@gmail.com";
 const verifiedShowcases = [
-  { name: "三月手工湯包", href: "https://showcase.xplorekaleidoscope.com/march-tangbao/", image: "march-tangbao.webp" },
-  { name: "宏能興業", href: "https://showcase.xplorekaleidoscope.com/honest/", image: "honest-diecut.webp" },
-  { name: "宏家燕窩", href: "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/", image: "hongjia-birdnest.webp" },
+  { name: "萬花筒塑鋼門窗", href: "https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/", image: "kaleidoscope-windows.webp" },
+  { name: "探索網站展示作品", href: "https://showcase.xplorekaleidoscope.com/" },
 ] as const;
 
 async function load(page: Page) {
@@ -33,7 +32,7 @@ test("頁面先呈現需求與可操作展示，再比較費用、認識合作�
   await expect(page.getByRole("link", { name: "Email 詢問", exact: true })).toHaveAttribute("href", emailHref);
 });
 
-test("三個展示保留可開啟的核對網址、誠實分類及本機延後載入截圖", async ({ page, request, baseURL }) => {
+test("兩張卡片保留可開啟的核對網址、誠實分類及本機延後載入截圖", async ({ page, request, baseURL }) => {
   const showcaseRequests: string[] = [];
   page.on("request", (request) => {
     if (verifiedShowcases.some((showcase) => new URL(request.url()).origin === new URL(showcase.href).origin)) {
@@ -43,17 +42,24 @@ test("三個展示保留可開啟的核對網址、誠實分類及本機延後�
   await load(page);
   const section = page.locator("#showcases");
   await expect(section.getByRole("article")).toHaveCount(verifiedShowcases.length);
+  await expect(section.getByRole("heading", { level: 3 })).toHaveText(verifiedShowcases.map(({ name }) => name));
   const siteOrigin = new URL(page.url()).origin;
   const basePath = new URL(baseURL!).pathname.replace(/\/$/, "");
 
   for (const showcase of verifiedShowcases) {
     const card = section.getByRole("article", { name: showcase.name, exact: true });
     await expect(card.getByText("自主展示", { exact: true })).toBeVisible();
-    await expect(card.getByText(/自主展示，非客戶委託交付/)).toBeVisible();
     const link = card.getByRole("link", { name: `查看展示：${showcase.name}（另開分頁）`, exact: true });
     await expect(link).toHaveAttribute("href", showcase.href);
     await expect(link).toHaveAttribute("target", "_blank");
     expect((await link.getAttribute("rel"))?.split(/\s+/)).toContain("noopener");
+    expect((await link.getAttribute("rel"))?.split(/\s+/)).toContain("noreferrer");
+    if (!("image" in showcase)) {
+      await expect(card.locator("figure, img")).toHaveCount(0);
+      await expect(card.getByText("瀏覽作品展示中心，了解不同類型的網站與設計。")).toBeVisible();
+      continue;
+    }
+    await expect(card.getByText(/自主展示，非客戶委託交付/)).toBeVisible();
     const image = card.getByRole("img", { name: `${showcase.name}自主展示網站的首頁畫面`, exact: true });
     await expect(image).toHaveAttribute("loading", "lazy");
     const imageUrl = new URL((await image.getAttribute("src"))!, page.url());
@@ -70,6 +76,24 @@ test("三個展示保留可開啟的核對網址、誠實分類及本機延後�
   // Browsing the campaign loads local screenshots, not the external demos.
   expect(showcaseRequests).toEqual([]);
 });
+
+for (const width of [375, 768, 1440]) {
+  test(`展示卡片在 ${width}px 依斷點排列且不溢出`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await load(page);
+    const [first, second] = await page.locator("#showcases article").evaluateAll((cards) =>
+      cards.map((card) => card.getBoundingClientRect().toJSON()));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    if (width < 768) {
+      expect(second.top).toBeGreaterThan(first.bottom);
+      expect(second.left).toBe(first.left);
+    } else {
+      expect(second.top).toBe(first.top);
+      expect(second.left).toBeGreaterThan(first.right);
+      expect(second.right).toBeCloseTo(width - first.left, 0);
+    }
+  });
+}
 
 test("FAQ可用鍵盤開關，結構化資料與畫面答案一致且沒有虛構Offer或評價", async ({ page }) => {
   await load(page);
