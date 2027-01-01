@@ -131,21 +131,20 @@ npm run test:e2e
 
 未安裝瀏覽器時先執行 `npx playwright install chromium`；若有系統 `/usr/bin/chromium`，測試會優先使用，也可指定 `CHROMIUM_PATH`。Playwright 從前端設定讀取根目錄 `tests/e2e/`，結果位於 `frontend/test-results/`、`frontend/playwright-report/`，不納入版控。
 
-## 展示連結核對（2026-11-27）
+## 展示連結與驗證
 
-| 樣品 | 現行網址 | 修正／驗證 |
+| 項目 | 現行網址 | 呈現方式 |
 | --- | --- | --- |
-| 三月手工湯包 | https://showcase.xplorekaleidoscope.com/march-tangbao/ | 保持原址；HTTP 200，CSS／JS／圖片正常 |
-| 宏能興業 | https://showcase.xplorekaleidoscope.com/honest/ | 取代已回傳 404 的 `honest.xplorekaleidoscope.com`；新址及資產 200 |
-| 宏家燕窩 | https://showcase.xplorekaleidoscope.com/hongjia-birdnest/ | 取代已回傳 404 的 `honbird.xplorekaleidoscope.com`；新址及資產 200 |
+| 萬花筒塑鋼門窗 | https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/ | 住宅換窗詢價自主展示，詢問與預約皆為模擬 |
+| 探索網站展示作品 | https://showcase.xplorekaleidoscope.com/ | 純文字連結至作品展示中心 |
 
-Cloud Chrome 已實開三頁，確認宏能 PET 樣本帶入、宏家企業送禮情境帶入、三月 V1 示範到預留訊息可操作；沒有對外送出。
+`frontend/src/config/campaign.ts` 的 `showcases` 依序使用 `casePublication.displayLinks[0]` 與 `links.portfolio`。門窗預覽圖已比對[主站 WebP](https://github.com/xk2022/xk-website/blob/b470fc1ad134b25279d14f7b653bded0bae7e80c/frontend/public/images/showcases/kaleidoscope-windows.webp) 的 SHA-256，尺寸為 1280 × 720。
 
-網址對照目前 [官網展示設定](https://github.com/xk2022/xk-website/blob/ee4b4709a9f8daa755e2595a46c158b3c92d8229/src/config/website-showcases.ts)、各來源 README 及 [Hub 登錄](https://github.com/xk2022/xk-website-showcase/blob/f63941867cdfc8cdf713e3075f75ec1e5e71da20/config/showcases.json)。兩個舊網址未提供轉址，不能只修改畫面文字而保留舊 href。
+在 `frontend/` 完成一般建置後執行 `node scripts/check-withdrawn-showcases.mjs --mode normal`，Pages 建置後改用 `--mode pages`。離線檢查涵蓋檔名、內容、圖片雜湊與展示網址。另加 `--network` 可對輸出中的展示網址逐一發送 GET，要求直接回應 HTTP 200。
 
-所有樣品網址集中於 `frontend/src/config/campaign.ts` 的 `casePublication`，作品內容由 `showcases` 使用。測試獨立核對預期 href、本地截圖及另開分頁屬性。樣品為自主展示；外站可能另提供聯絡或測試入口，本次未送出真實詢問、預留或訂單。
+本次一般與 Pages 建置均只找到上表兩個網址。Pages 輸出的兩個網址實測 GET 均直接回應 HTTP 200。Chromium 在 Pages 子路徑驗證 375 px 單欄、768 px 與 1440 px 雙欄，三種寬度皆無水平捲動。
 
-官網導流仍為完整絕對網址：[XK 官網](https://www.xplorekaleidoscope.com/)、[完整服務](https://www.xplorekaleidoscope.com/services/)、[技術作品集](https://www.xplorekaleidoscope.com/portfolio/)、[聯絡資訊](https://www.xplorekaleidoscope.com/contact/)，不受本頁 basePath 影響。公開 Email 為 `mailto:system.xk2022@gmail.com`，不附加草稿。
+官網導流仍為完整絕對網址：[XK 官網](https://www.xplorekaleidoscope.com/)、[完整服務](https://www.xplorekaleidoscope.com/services/)、[技術作品集](https://showcase.xplorekaleidoscope.com/)、[聯絡資訊](https://www.xplorekaleidoscope.com/contact/)，不受本頁 basePath 影響。公開 Email 為 `mailto:system.xk2022@gmail.com`，不附加草稿。
 
 ## GitHub Actions 與部署
 
@@ -169,14 +168,12 @@ Cloud Chrome 已實開三頁，確認宏能 PET 樣本帶入、宏家企業送�
 | `frontend/src/app/page.tsx`、`layout.tsx` | Server 首頁、語系、metadata、OG 及預覽索引設定 |
 | `frontend/src/components/brief-tool.tsx`、`scenario-start.tsx`、`back-to-top.tsx` | Client 互動；其餘內容以 Server Components 呈現 |
 | `frontend/src/lib/brief.ts`、co-located tests | Unicode 必填、素材互斥、情境保留及最新摘要 |
-| `frontend/public/brand/`、`showcases/` | 正式 Logo 03 與有來源的三張本地 WebP；截圖為 2026-11-21 畫面，可能與最新展示細節不同 |
+| `frontend/public/brand/`、`showcases/` | 正式 Logo 03 與門窗展示的本機 WebP |
 | `docs/` | 原需求、工程範本、品質待辦、價位及來源／驗收紀錄 |
 
 品牌沿用深藍 `#101A33`、亮藍 `#3157D5`、青色 `#19B8D5`；Inter／Noto Sans TC Variable 本地打包，可見焦點及減少動態偏好保留。正式 Logo 與截圖的固定來源、blob、授權界線見歷史紀錄。
 
-本輪 Node24 安裝、lint、型別、32 項單元測試及兩種建置通過；根路徑瀏覽器驗收 32 通過／1 draft-only 略過，子路徑資源／版本／樣品連結另 3 項通過。
-
-本輪結果及來源映射見 [2026-11-27 架構與連結修正紀錄](docs/05_structure_and_links_2026-11-27.md)。歷史文件保留當時路徑與網址，現行操作以本 README 為準：
+歷史驗收及來源映射見 [2026-11-27 架構與連結修正紀錄](docs/05_structure_and_links_2026-11-27.md)。歷史文件保留當時路徑與網址，現行操作以本 README 為準：
 
 - [一頁式專案命令範本](docs/01_one_page_solution.md)
 - [品質待辦／實機限制](docs/02_quality_backlog_2026-11-23.md)
