@@ -49,6 +49,9 @@ jobs:
         run: npm run build
       - name: Build GitHub Pages static export
         run: npm run build:pages
+      - name: Check published output for withdrawn showcases
+        working-directory: frontend
+        run: node scripts/check-withdrawn-showcases.mjs --mode pages
       - name: Check the publication files
         run: |
           test -s out/index.html
