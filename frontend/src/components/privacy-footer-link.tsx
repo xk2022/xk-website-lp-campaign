@@ -7,5 +7,9 @@ export function PrivacyFooterLink({
 }) {
   if (!enabled) return null;
 
-  return <a href={mainPrivacyLink.href}>{mainPrivacyLink.label}</a>;
+  return (
+    <a href={mainPrivacyLink.href} target="_blank" rel="noopener noreferrer">
+      {mainPrivacyLink.label}
+    </a>
+  );
 }
