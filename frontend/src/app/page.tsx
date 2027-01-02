@@ -21,6 +21,8 @@ import {
 import { PhonePreview } from "@/components/phone-preview";
 import { ScenarioStart } from "@/components/scenario-start";
 import { BriefTool } from "@/components/brief-tool";
+import { PrivacyFooterLink } from "@/components/privacy-footer-link";
+import { briefDisclosure } from "@/config/privacy";
 import { PricingSection } from "@/components/pricing-section";
 import { BackToTop } from "@/components/back-to-top";
 import { PainPointsSection, ShowcaseSection, TrustSection, FaqSection } from "@/components/campaign-content";
@@ -46,9 +48,9 @@ export default function Home() {
           >
             <Image
               src={campaign.brand.logo}
-              alt="Xplore Kaleidoscope（XK）正式 Logo 03"
-              width={850}
-              height={204}
+              alt="Xplore Kaleidoscope（XK）"
+              width={2198}
+              height={480}
               priority
             />
           </a>
@@ -286,6 +288,7 @@ export default function Home() {
                 </span>
                 <p>先寫下你知道的事，還不確定的部分，之後一起釐清。</p>
               </div>
+              <p>{briefDisclosure.join("")}</p>
             </div>
             <BriefTool />
           </div>
@@ -320,6 +323,7 @@ export default function Home() {
                 技術作品集
                 <ArrowUpRight size={14} />
               </a>
+              <PrivacyFooterLink />
             </nav>
           </div>
           <div className="footer-bottom">

@@ -7,7 +7,9 @@ export const metadata: Metadata = {
   title: campaign.title,
   description: campaign.description,
   robots: { index: false, follow: false },
+  alternates: { canonical: "https://web.xplorekaleidoscope.com/" },
   openGraph: {
+    url: "https://web.xplorekaleidoscope.com/",
     title: campaign.title,
     description: campaign.description,
     locale: "zh_TW",

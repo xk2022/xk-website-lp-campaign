@@ -7,9 +7,9 @@ export const campaign = {
     logo: `${basePath}/brand/xk-logo-horizontal.svg`,
     symbol: `${basePath}/brand/xk-logo-symbol.svg`,
     colors: {
-      primary: "#101A33",
-      secondary: "#3157D5",
-      accent: "#19B8D5",
+      primary: "#101828",
+      secondary: "#2563EB",
+      accent: "#06B6D4",
       surface: "#F5F7FB",
       background: "#FFFFFF",
       foreground: "#172033",
@@ -29,7 +29,7 @@ export const campaign = {
   links: {
     home: "https://www.xplorekaleidoscope.com/",
     services: "https://www.xplorekaleidoscope.com/services/",
-    portfolio: "https://www.xplorekaleidoscope.com/portfolio/",
+    portfolio: "https://showcase.xplorekaleidoscope.com/",
     contact: "https://www.xplorekaleidoscope.com/contact/",
   },
   contactChannels: {
@@ -57,13 +57,7 @@ export const campaign = {
   // 僅列可開啟的自主展示；不代表付費客戶、委託交付或品牌背書。
   casePublication: {
     showNamedCases: true,
-    verifiedAt: "2026-11-27",
-    source: "https://github.com/xk2022/xk-website/blob/ee4b4709a9f8daa755e2595a46c158b3c92d8229/src/config/website-showcases.ts",
-    displayLinks: [
-      "https://showcase.xplorekaleidoscope.com/march-tangbao/",
-      "https://showcase.xplorekaleidoscope.com/honest/",
-      "https://showcase.xplorekaleidoscope.com/hongjia-birdnest/",
-    ],
+    displayLinks: ["https://showcase.xplorekaleidoscope.com/templates/qiangang-windows/"],
   },
 } as const;
 
@@ -73,31 +67,19 @@ export const painPoints = [
   { title: "看完介紹，卻不知道怎麼開始？", description: "替這一頁選一個主要動作，接到導航、詢價或已確認的報名入口。" },
 ] as const;
 
-/** 公開自主展示；截圖來源與核對紀錄見 docs/04_campaign_optimization_2026-11-25.md。 */
 export const showcases = [
   {
-    id: "march-tangbao", name: "三月手工湯包", category: "在地店家",
-    image: `${basePath}/showcases/march-tangbao.webp`,
+    id: "qiangang-windows", name: "萬花筒塑鋼門窗", category: "住宅換窗詢價",
+    image: `${basePath}/showcases/kaleidoscope-windows.webp`,
     href: campaign.casePublication.displayLinks[0],
-    need: "第一次來的客人，想先看餐點、找到門市，再整理預留需求。",
-    actions: ["菜單與餐點介紹", "門市導航入口", "預留訊息整理"],
-    note: "自主展示，非客戶委託交付。餐點為生成示意素材，預留操作不代表訂單成立。",
+    need: "想更換住宅窗戶的訪客，需要比較窗型，並整理換窗與看樣需求。",
+    actions: ["三種窗型開法示意", "住宅現況拍攝指南", "換窗與看樣需求模擬"],
+    note: "自主展示，非客戶委託交付。此為虛構品牌提案，詢問與預約皆為模擬，不會對外傳送。",
   },
   {
-    id: "honest-diecut", name: "宏能興業", category: "製造與企業服務",
-    image: `${basePath}/showcases/honest-diecut.webp`,
-    href: campaign.casePublication.displayLinks[1],
-    need: "採購知道使用情境，但需要樣本分類，才能說清楚加工需求。",
-    actions: ["加工樣本分類", "帶入加工類別", "模擬詢價摘要"],
-    note: "自主展示，非客戶委託交付。加工樣本為生成示意素材，詢價不會自動送出。",
-  },
-  {
-    id: "hongjia-birdnest", name: "宏家燕窩", category: "品牌推廣",
-    image: `${basePath}/showcases/hongjia-birdnest.webp`,
-    href: campaign.casePublication.displayLinks[2],
-    need: "送給親友或企業贈禮，需要不同的資訊與洽詢起點。",
-    actions: ["親友與企業送禮情境", "品牌與產品資訊", "模擬洽詢摘要"],
-    note: "自主展示，非客戶委託交付。產品為生成示意素材，並非購物或活動報名系統。",
+    id: "showcase-overview", name: "探索網站展示作品", category: "作品展示中心",
+    href: campaign.links.portfolio,
+    description: "瀏覽作品展示中心，了解不同類型的網站與設計。",
   },
 ] as const;
 

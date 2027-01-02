@@ -79,6 +79,7 @@
 
 .showcaseGrid {
   display: grid;
+  align-items: start;
   gap: 24px;
 }
 
@@ -101,7 +102,7 @@
 .preview img {
   width: 100%;
   height: auto;
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top;
 }
@@ -355,10 +356,6 @@
 }
 
 @media (min-width: 1024px) {
-  .showcaseGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .trust,
   .faqLayout {
     gap: 80px;
