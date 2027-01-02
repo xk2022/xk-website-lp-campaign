@@ -321,6 +321,11 @@ test("語系、metadata、展示版索引及外部連結皆正確", async ({ pag
   for (const [label, href] of [["XK 官網", "https://www.xplorekaleidoscope.com/"], ["完整服務", "https://www.xplorekaleidoscope.com/services/"], ["技術作品集", "https://showcase.xplorekaleidoscope.com/"]]) {
     await expect(page.getByRole("link", { name: label, exact: true })).toHaveAttribute("href", href);
   }
+  const privacyLink = page.getByRole("link", { name: "隱私權政策", exact: true });
+  await expect(privacyLink).toHaveCount(1);
+  await expect(privacyLink).toHaveAttribute("href", "https://www.xplorekaleidoscope.com/privacy");
+  await expect(privacyLink).toHaveAttribute("target", "_blank");
+  await expect(privacyLink).toHaveAttribute("rel", "noopener noreferrer");
   await page.goto("./?utm_source=test#brief");
   await assertHomeUrls(page, homePath);
 });

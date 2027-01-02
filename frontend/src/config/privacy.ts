@@ -13,9 +13,9 @@ export const privacyDetails = {
     "網站由 GitHub Pages 提供、來信由 Gmail 郵件服務處理，可能於境外伺服器處理",
 } as const;
 
-// 創辦人核准且確認主官網政策已正式發布並可開啟後，才可啟用。
-export const showMainPrivacyLink: boolean = false;
+// 隱私權政策 1.0 已準備發布，正式推出時須先確認主站隱私頁可開啟，再推出活動頁連結。
+export const showMainPrivacyLink: boolean = true;
 export const mainPrivacyLink = {
   label: "隱私權政策",
-  href: "https://www.xplorekaleidoscope.com/privacy/",
+  href: "https://www.xplorekaleidoscope.com/privacy",
 } as const;

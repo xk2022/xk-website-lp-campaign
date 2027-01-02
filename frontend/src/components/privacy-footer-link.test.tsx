@@ -8,9 +8,15 @@ import {
 import { PrivacyFooterLink } from "./privacy-footer-link";
 
 describe("活動頁隱私揭露", () => {
-  it("預設關閉且不輸出任何節點", () => {
-    expect(showMainPrivacyLink).toBe(false);
-    const { container } = render(<PrivacyFooterLink />);
+  it("預設開啟且只輸出一個主站隱私權政策連結", () => {
+    expect(showMainPrivacyLink).toBe(true);
+    render(<PrivacyFooterLink />);
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByRole("link").textContent).toBe("隱私權政策");
+  });
+
+  it("明確停用時不輸出任何節點", () => {
+    const { container } = render(<PrivacyFooterLink enabled={false} />);
     expect(container.childNodes).toHaveLength(0);
   });
 
@@ -20,8 +26,10 @@ describe("活動頁隱私揭露", () => {
     expect(link.textContent).toBe("隱私權政策");
     expect(link).toHaveAttribute(
       "href",
-      "https://www.xplorekaleidoscope.com/privacy/",
+      "https://www.xplorekaleidoscope.com/privacy",
     );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it("保留兩句核准的需求整理揭露", () => {
